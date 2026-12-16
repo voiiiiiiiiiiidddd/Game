@@ -1,0 +1,17 @@
+{
+  "name": "Neon Dash",
+  "short_name": "Neon Dash",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0c16",
+  "theme_color": "#0b0c16",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230b0c16'/%3E%3Crect x='136' y='136' width='240' height='240' rx='36' fill='%2356ccf2'/%3E%3Crect x='265' y='195' width='32' height='48' rx='8' fill='%230b0c16'/%3E%3Crect x='325' y='195' width='32' height='48' rx='8' fill='%230b0c16'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
