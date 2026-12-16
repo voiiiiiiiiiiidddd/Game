@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0c16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Neon Dash — Мини-платформер</title>
   <style>
     * {
@@ -53,23 +57,25 @@
       justify-content: space-between;
       align-items: center;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14px;
       pointer-events: none;
       text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+      gap: 6px;
     }
 
     .pill {
       background: rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 6px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 10, 18, 0.78);
+      background: rgba(9, 10, 18, 0.82);
       backdrop-filter: blur(6px);
       display: flex;
       flex-direction: column;
@@ -94,9 +100,16 @@
 
     .overlay p {
       color: #c5cbe3;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       font-size: 15px;
       max-width: 420px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
 
     .start-btn {
@@ -109,6 +122,18 @@
       border-radius: 14px;
       cursor: pointer;
       box-shadow: 0 8px 25px rgba(100, 110, 255, 0.45);
+    }
+
+    .install-btn {
+      background: rgba(56, 249, 215, 0.16);
+      color: #38f9d7;
+      border: 1px solid rgba(56, 249, 215, 0.45);
+      padding: 13px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 14px;
+      cursor: pointer;
+      display: none;
     }
 
     .controls {
@@ -157,15 +182,19 @@
     <canvas id="game" width="800" height="450"></canvas>
 
     <div class="hud">
-      <div class="pill" id="hud-lvl">Уровень: 1 / 3</div>
-      <div class="pill" id="hud-gems">Кристаллы: 0 / 0</div>
-      <div class="pill" id="hud-deaths">Попытки: 1</div>
+      <div class="pill" id="hud-lvl">Ур: 1 / 3</div>
+      <div class="pill" id="hud-gems">💎 0 / 0</div>
+      <div class="pill" id="hud-deaths">Попытка: 1</div>
+      <div class="pill" id="hud-best">Рекорд: —</div>
     </div>
 
     <div class="overlay" id="overlay">
       <h1 id="ov-title">NEON DASH</h1>
       <p id="ov-desc">Собери все кристаллы и доберись до портала! Доступен двойной прыжок.</p>
-      <button class="start-btn" id="start-btn">ИГРАТЬ</button>
+      <div class="btn-row">
+        <button class="start-btn" id="start-btn">ИГРАТЬ</button>
+        <button class="install-btn" id="install-btn">📲 УСТАНОВИТЬ</button>
+      </div>
     </div>
   </div>
 
@@ -178,6 +207,27 @@
   </div>
 
   <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("install-btn");
+
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = "inline-block";
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = "none";
+    });
+
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
     const overlay = document.getElementById("overlay");
@@ -188,6 +238,10 @@
     const hudLvl = document.getElementById("hud-lvl");
     const hudGems = document.getElementById("hud-gems");
     const hudDeaths = document.getElementById("hud-deaths");
+    const hudBest = document.getElementById("hud-best");
+
+    let bestRecord = localStorage.getItem("neonDashBest");
+    if (bestRecord) hudBest.textContent = `Рекорд: ${bestRecord}`;
 
     const keys = { left: false, right: false };
     let running = false;
@@ -300,9 +354,9 @@
 
     function updateHUD() {
       const got = state.gems.filter(g => g.collected).length;
-      hudLvl.textContent = `Уровень: ${currentLvl + 1} / ${levels.length}`;
-      hudGems.textContent = `Кристаллы: ${got} / ${state.gems.length}`;
-      hudDeaths.textContent = `Попытки: ${attempts}`;
+      hudLvl.textContent = `Ур: ${currentLvl + 1} / ${levels.length}`;
+      hudGems.textContent = `💎 ${got} / ${state.gems.length}`;
+      hudDeaths.textContent = `Попытка: ${attempts}`;
     }
 
     function spawnParticles(x, y, color, count = 12) {
@@ -431,8 +485,13 @@
         currentLvl++;
         if (currentLvl >= levels.length) {
           running = false;
+          if (!bestRecord || attempts < Number(bestRecord)) {
+            bestRecord = attempts;
+            localStorage.setItem("neonDashBest", bestRecord);
+            hudBest.textContent = `Рекорд: ${bestRecord}`;
+          }
           ovTitle.textContent = "ПОБЕДА!";
-          ovDesc.textContent = `Ты прошёл все ${levels.length} уровня за ${attempts} попыток!`;
+          ovDesc.textContent = `Пройдено за ${attempts} попыт. (Рекорд: ${bestRecord})`;
           startBtn.textContent = "ИГРАТЬ СНОВА";
           currentLvl = 0;
           attempts = 1;
@@ -464,7 +523,6 @@
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Фоновая сетка
       ctx.strokeStyle = "rgba(100, 130, 255, 0.06)";
       ctx.lineWidth = 1;
       for (let x = 0; x < canvas.width; x += 40) {
@@ -476,7 +534,6 @@
 
       if (!state) { ctx.restore(); return; }
 
-      // Платформы
       [...state.platforms, ...state.moving].forEach(p => {
         ctx.fillStyle = p.speed ? "#2b356b" : "#1e2447";
         ctx.fillRect(p.x, p.y, p.w, p.h);
@@ -484,7 +541,6 @@
         ctx.fillRect(p.x, p.y, p.w, 4);
       });
 
-      // Шипы
       state.spikes.forEach(s => {
         ctx.fillStyle = "#ff4b6e";
         const count = Math.floor(s.w / 10);
@@ -498,7 +554,6 @@
         }
       });
 
-      // Кристаллы
       state.gems.forEach(g => {
         if (g.collected) return;
         const gy = g.y + Math.sin(g.bob) * 5;
@@ -517,7 +572,6 @@
         ctx.restore();
       });
 
-      // Портал
       const allCollected = state.gems.every(g => g.collected);
       ctx.save();
       ctx.translate(state.portal.x, state.portal.y);
@@ -529,13 +583,11 @@
       ctx.strokeRect(-14, -14, 28, 28);
       ctx.restore();
 
-      // Шлейф игрока
       player.trail.forEach(t => {
         ctx.fillStyle = `rgba(79, 140, 255, ${t.a * 0.4})`;
         ctx.fillRect(t.x, t.y, player.w, player.h);
       });
 
-      // Игрок с анимацией сжатия/растяжения
       ctx.save();
       const cx = player.x + player.w / 2;
       const cy = player.y + player.h;
@@ -546,7 +598,6 @@
       ctx.shadowBlur = 14;
       ctx.fillRect(-player.w / 2, -player.h, player.w, player.h);
 
-      // Глаза
       ctx.shadowBlur = 0;
       ctx.fillStyle = "#0b0c16";
       const eyeOffset = player.facing * 4;
@@ -554,7 +605,6 @@
       ctx.fillRect(3 + eyeOffset, -player.h + 8, 4, 6);
       ctx.restore();
 
-      // Частицы
       particles.forEach(pt => {
         ctx.globalAlpha = pt.life;
         ctx.fillStyle = pt.color;
@@ -570,7 +620,6 @@
       requestAnimationFrame(loop);
     }
 
-    // Управление с клавиатуры
     window.addEventListener("keydown", e => {
       if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
       if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
@@ -581,7 +630,6 @@
       if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
     });
 
-    // Сенсорное управление для телефона
     function bindTouch(id, onDown, onUp) {
       const el = document.getElementById(id);
       const start = e => { e.preventDefault(); el.classList.add("pressed"); onDown(); };
