@@ -16,83 +16,97 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
       width: 100%;
-      height: 100%;
-      background: #0b0c16;
+      height: 100dvh;
+      background: #090a12;
       color: #fff;
       font-family: system-ui, -apple-system, sans-serif;
       overflow: hidden;
     }
 
-    body {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: max(8px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
-    }
-
-    .game-wrap {
+    .app {
       position: relative;
       width: 100%;
-      max-width: 820px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      gap: 8px;
+    }
+
+    .stage {
+      position: relative;
       flex: 1 1 auto;
-      min-height: 160px;
-      max-height: 440px;
-      aspect-ratio: 16 / 9;
-      background: radial-gradient(circle at 50% 20%, #1b1f3b, #090a12);
-      border: 2px solid rgba(110, 140, 255, 0.25);
-      border-radius: 18px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(79, 140, 255, 0.15);
+      width: 100%;
+      min-height: 0;
+      border-radius: 16px;
       overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #1b1f3b, #090a12);
+      border: 1.5px solid rgba(110, 140, 255, 0.25);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
     }
 
     canvas {
       display: block;
       width: 100%;
       height: 100%;
+      touch-action: none;
     }
         .hud {
       position: absolute;
-      top: 10px;
-      left: 12px;
-      right: 12px;
+      top: 8px;
+      left: 10px;
+      right: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-weight: 700;
-      font-size: 13px;
-      pointer-events: none;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+      font-size: 12px;
       gap: 6px;
       flex-wrap: wrap;
+      z-index: 6;
+      pointer-events: none;
     }
 
     .pill {
-      background: rgba(255, 255, 255, 0.09);
+      background: rgba(12, 15, 28, 0.78);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
       white-space: nowrap;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .pill-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      color: #9bc2ff;
+      border-color: rgba(110, 165, 255, 0.35);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
     }
 
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 10, 18, 0.84);
-      backdrop-filter: blur(6px);
+      background: rgba(9, 10, 18, 0.9);
+      backdrop-filter: blur(8px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 20px;
-      z-index: 10;
+      padding: 14px 18px;
+      z-index: 15;
+      overflow-y: auto;
     }
 
     .overlay.hidden {
@@ -100,8 +114,8 @@
     }
 
     .overlay h1 {
-      font-size: clamp(24px, 5vw, 38px);
-      margin-bottom: 10px;
+      font-size: clamp(22px, 4.5vw, 34px);
+      margin-bottom: 4px;
       background: linear-gradient(90deg, #56ccf2, #9b51e0);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -109,129 +123,195 @@
 
     .overlay p {
       color: #c5cbe3;
-      margin-bottom: 18px;
-      font-size: 14px;
-      max-width: 420px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      max-width: 520px;
+    }
+
+    .picker-block {
+      width: 100%;
+      max-width: 540px;
+      margin-bottom: 10px;
+    }
+
+    .picker-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8f99bd;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .lvl-row, .room-row {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .lvl-btn, .room-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #dce2f7;
+      border-radius: 11px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lvl-btn.active, .room-btn.active {
+      background: linear-gradient(135deg, rgba(79, 140, 255, 0.35), rgba(138, 79, 255, 0.35));
+      border-color: #7ea8ff;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(100, 140, 255, 0.3);
+    }
+
+    .room-hint {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #38f9d7;
+      min-height: 16px;
     }
 
     .btn-row {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       justify-content: center;
+      margin-top: 4px;
     }
 
     .start-btn {
       background: linear-gradient(135deg, #4f8cff, #8a4fff);
       color: #fff;
       border: none;
-      padding: 13px 28px;
-      font-size: 16px;
+      padding: 11px 26px;
+      font-size: 15px;
       font-weight: 700;
-      border-radius: 14px;
+      border-radius: 13px;
       cursor: pointer;
-      box-shadow: 0 8px 25px rgba(100, 110, 255, 0.45);
+      box-shadow: 0 8px 22px rgba(100, 110, 255, 0.42);
     }
 
     .install-btn {
       background: rgba(56, 249, 215, 0.16);
       color: #38f9d7;
       border: 1px solid rgba(56, 249, 215, 0.45);
-      padding: 13px 22px;
-      font-size: 15px;
+      padding: 11px 18px;
+      font-size: 14px;
       font-weight: 700;
-      border-radius: 14px;
+      border-radius: 13px;
       cursor: pointer;
       display: none;
     }
 
     .controls {
-      display: flex !important;
+      display: flex;
       justify-content: space-between;
       align-items: center;
       width: 100%;
-      max-width: 820px;
-      padding: 10px 6px 2px;
-      gap: 12px;
       flex-shrink: 0;
-      z-index: 20;
+      padding: 2px 4px;
+      gap: 12px;
+      touch-action: none;
     }
 
     .dpad {
       display: flex;
-      gap: 14px;
+      gap: 12px;
     }
 
     .ctrl-btn {
-      width: 74px;
-      height: 74px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.13);
-      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      width: 68px;
+      height: 62px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
       color: #fff;
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 700;
       display: grid;
       place-items: center;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-      transition: transform 0.08s ease, background 0.12s ease;
+      touch-action: none;
+      transition: transform 0.06s ease, background 0.1s ease;
     }
 
-    .ctrl-btn:active, .ctrl-btn.pressed {
-      background: rgba(95, 140, 255, 0.45);
-      transform: scale(0.92);
+    .ctrl-btn.pressed {
+      background: rgba(95, 140, 255, 0.48);
+      border-color: #8cb4ff;
+      transform: scale(0.94);
     }
 
     .jump-btn {
-      width: 98px;
-      background: rgba(138, 79, 255, 0.3);
-      border-color: rgba(168, 115, 255, 0.6);
+      width: 96px;
+      background: rgba(138, 79, 255, 0.28);
+      border-color: rgba(168, 115, 255, 0.58);
+    }
+
+    .jump-btn.pressed {
+      background: rgba(168, 95, 255, 0.55);
     }
   </style>
 </head>
 <body>
-  <div class="game-wrap">
-    <canvas id="game" width="800" height="450"></canvas>
+  <div class="app">
+    <div class="stage">
+      <canvas id="game" width="800" height="450"></canvas>
 
-    <div class="hud">
-      <div class="pill" id="hud-lvl">Ур: 1 / 5</div>
-      <div class="pill" id="hud-gems">💎 0 / 0</div>
-      <div class="pill" id="hud-deaths">Попытка: 1</div>
-      <div class="pill" id="hud-best">Рекорд: —</div>
-    </div>
+      <div class="hud">
+        <button type="button" class="pill pill-btn" id="hud-lvl">Ур: 1 / 5 ▾</button>
+        <div class="pill" id="hud-room">Комната: Классика</div>
+        <div class="pill" id="hud-gems">💎 0 / 0</div>
+        <div class="pill" id="hud-deaths">Попытка: 1</div>
+        <div class="pill" id="hud-best">Рекорд: —</div>
+      </div>
 
-    <div class="overlay" id="overlay">
-      <h1 id="ov-title">NEON DASH</h1>
-      <p id="ov-desc">5 уровней, кристаллы и двойной прыжок. Собери все кристаллы и войди в портал!</p>
-      <div class="btn-row">
-        <button class="start-btn" id="start-btn">ИГРАТЬ</button>
-        <button class="install-btn" id="install-btn">📲 УСТАНОВИТЬ</button>
+      <div class="overlay" id="overlay">
+        <h1 id="ov-title">NEON DASH</h1>
+        <p id="ov-desc">Выбери уровень (1–5) и комнату с особым испытанием, собери кристаллы и войди в портал.</p>
+
+        <div class="picker-block">
+          <div class="picker-label">Уровень</div>
+          <div class="lvl-row" id="lvl-row"></div>
+        </div>
+
+        <div class="picker-block">
+          <div class="picker-label">Комната (испытание без шипов)</div>
+          <div class="room-row" id="room-row"></div>
+          <div class="room-hint" id="room-hint"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="start-btn" id="start-btn">ИГРАТЬ</button>
+          <button type="button" class="install-btn" id="install-btn">📲 УСТАНОВИТЬ</button>
+        </div>
       </div>
     </div>
+
+    <div class="controls" id="controls" aria-label="Управление">
+      <div class="dpad">
+        <button type="button" class="ctrl-btn" id="btn-left" aria-label="Влево">◀</button>
+        <button type="button" class="ctrl-btn" id="btn-right" aria-label="Вправо">▶</button>
+      </div>
+      <button type="button" class="ctrl-btn jump-btn" id="btn-jump" aria-label="Прыжок">▲</button>
+    </div>
   </div>
 
-  <div class="controls" id="controls" aria-label="Управление">
-    <div class="dpad">
-      <button type="button" class="ctrl-btn" id="btn-left" aria-label="Влево">◀</button>
-      <button type="button" class="ctrl-btn" id="btn-right" aria-label="Вправо">▶</button>
-    </div>
-    <button type="button" class="ctrl-btn jump-btn" id="btn-jump" aria-label="Прыжок">▲</button>
-  </div>
-    <script>
+  <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
     let deferredPrompt = null;
     const installBtn = document.getElementById("install-btn");
-
     window.addEventListener("beforeinstallprompt", e => {
       e.preventDefault();
       deferredPrompt = e;
       installBtn.style.display = "inline-block";
     });
-
     installBtn.addEventListener("click", async () => {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
@@ -240,40 +320,28 @@
       installBtn.style.display = "none";
     });
 
-    const canvas = document.getElementById("game");
-    const ctx = canvas.getContext("2d");
-    const overlay = document.getElementById("overlay");
-    const ovTitle = document.getElementById("ov-title");
-    const ovDesc = document.getElementById("ov-desc");
-    const startBtn = document.getElementById("start-btn");
-
-    const hudLvl = document.getElementById("hud-lvl");
-    const hudGems = document.getElementById("hud-gems");
-    const hudDeaths = document.getElementById("hud-deaths");
-    const hudBest = document.getElementById("hud-best");
-
-    let bestRecord = localStorage.getItem("neonDashBest");
-    if (bestRecord) hudBest.textContent = `Рекорд: ${bestRecord}`;
-
-    const keys = { left: false, right: false };
-    let running = false;
-    let currentLvl = 0;
-    let attempts = 1;
-    let shakeTime = 0;
-    let particles = [];
-
-    const player = {
-      x: 60, y: 300, w: 28, h: 28,
-      vx: 0, vy: 0,
-      speed: 4.5,
-      jumpForce: -10.8,
-      gravity: 0.52,
-      grounded: false,
-      jumpsLeft: 2,
-      scaleX: 1, scaleY: 1,
-      facing: 1,
-      trail: []
-    };
+    const ROOMS = [
+      {
+        id: "classic",
+        name: "Классика",
+        hint: "Базовые платформы, двигающиеся мосты и двойной прыжок."
+      },
+      {
+        id: "lasers",
+        name: "Лазеры",
+        hint: "Пульсирующие лазерные барьеры: проходи в паузу или сверху."
+      },
+      {
+        id: "crumble",
+        name: "Хрупкие плиты",
+        hint: "Платформы трескаются и проваливаются через 0.55 сек после касания."
+      },
+      {
+        id: "wind",
+        name: "Потоки ветра",
+        hint: "Горизонтальные порывы ветра сносят куб — держи направление и прыгай вовремя."
+      }
+    ];
 
     const levels = [
       {
@@ -285,96 +353,207 @@
           { x: 670, y: 210, w: 130, h: 240 }
         ],
         moving: [],
-        spikes: [{ x: 365, y: 314, w: 30, h: 16 }],
-        gems: [{ x: 180, y: 340 }, { x: 375, y: 275 }, { x: 560, y: 225 }],
-        portal: { x: 735, y: 155 }
+        gems: [{ x: 180, y: 340 }, { x: 380, y: 280 }, { x: 570, y: 220 }],
+        portal: { x: 740, y: 155 }
       },
       {
         spawn: { x: 45, y: 320 },
         platforms: [
-          { x: 0, y: 380, w: 180, h: 70 },
-          { x: 430, y: 290, w: 110, h: 20 },
+          { x: 0, y: 380, w: 185, h: 70 },
+          { x: 430, y: 290, w: 115, h: 20 },
           { x: 660, y: 190, w: 140, h: 260 }
         ],
         moving: [
-          { x: 220, y: 340, w: 110, h: 18, startX: 210, endX: 310, speed: 1.6, dir: 1 },
-          { x: 560, y: 235, w: 80, h: 18, startX: 545, endX: 600, speed: 1.4, dir: -1 }
+          { x: 220, y: 340, w: 110, h: 18, startX: 210, endX: 310, speed: 1.5, dir: 1 },
+          { x: 560, y: 235, w: 85, h: 18, startX: 545, endX: 600, speed: 1.3, dir: -1 }
         ],
-        spikes: [{ x: 470, y: 274, w: 30, h: 16 }],
-        gems: [{ x: 270, y: 295 }, { x: 480, y: 235 }, { x: 585, y: 185 }, { x: 720, y: 140 }],
-        portal: { x: 745, y: 135 }
+        gems: [{ x: 265, y: 295 }, { x: 485, y: 235 }, { x: 585, y: 185 }, { x: 720, y: 140 }],
+        portal: { x: 750, y: 135 }
       },
       {
         spawn: { x: 45, y: 330 },
         platforms: [
-          { x: 0, y: 390, w: 150, h: 60 },
-          { x: 210, y: 330, w: 90, h: 18 },
-          { x: 360, y: 270, w: 90, h: 18 },
-          { x: 210, y: 195, w: 90, h: 18 },
+          { x: 0, y: 390, w: 155, h: 60 },
+          { x: 210, y: 330, w: 95, h: 18 },
+          { x: 360, y: 270, w: 95, h: 18 },
+          { x: 210, y: 195, w: 95, h: 18 },
           { x: 640, y: 150, w: 160, h: 300 }
         ],
-        moving: [{ x: 380, y: 165, w: 130, h: 18, startX: 350, endX: 490, speed: 2.2, dir: 1 }],
-        spikes: [{ x: 240, y: 314, w: 30, h: 16 }, { x: 390, y: 254, w: 30, h: 16 }, { x: 670, y: 134, w: 30, h: 16 }],
-        gems: [{ x: 250, y: 280 }, { x: 400, y: 220 }, { x: 250, y: 150 }, { x: 440, y: 120 }, { x: 730, y: 100 }],
-        portal: { x: 750, y: 95 }
+        moving: [{ x: 380, y: 165, w: 130, h: 18, startX: 350, endX: 490, speed: 2.0, dir: 1 }],
+        gems: [{ x: 255, y: 280 }, { x: 405, y: 220 }, { x: 255, y: 145 }, { x: 445, y: 115 }, { x: 725, y: 100 }],
+        portal: { x: 755, y: 95 }
       },
       {
         spawn: { x: 40, y: 330 },
         platforms: [
-          { x: 0, y: 390, w: 140, h: 60 },
-          { x: 310, y: 310, w: 100, h: 18 },
-          { x: 470, y: 250, w: 100, h: 18 },
+          { x: 0, y: 390, w: 145, h: 60 },
+          { x: 310, y: 310, w: 105, h: 18 },
+          { x: 470, y: 250, w: 105, h: 18 },
           { x: 650, y: 210, w: 150, h: 240 }
         ],
         moving: [
-          { x: 170, y: 350, w: 95, h: 18, startX: 165, endX: 245, speed: 2.1, dir: 1 },
-          { x: 540, y: 330, w: 95, h: 18, startX: 500, endX: 610, speed: 2.3, dir: -1 }
+          { x: 170, y: 350, w: 95, h: 18, startX: 165, endX: 245, speed: 1.9, dir: 1 },
+          { x: 540, y: 330, w: 95, h: 18, startX: 500, endX: 610, speed: 2.1, dir: -1 }
         ],
-        spikes: [{ x: 345, y: 294, w: 30, h: 16 }, { x: 505, y: 234, w: 30, h: 16 }],
-        gems: [{ x: 215, y: 305 }, { x: 360, y: 260 }, { x: 520, y: 200 }, { x: 585, y: 285 }, { x: 710, y: 160 }],
+        gems: [{ x: 215, y: 300 }, { x: 360, y: 260 }, { x: 520, y: 200 }, { x: 585, y: 280 }, { x: 710, y: 160 }],
         portal: { x: 755, y: 155 }
       },
       {
         spawn: { x: 40, y: 330 },
         platforms: [
-          { x: 0, y: 390, w: 130, h: 60 },
-          { x: 320, y: 280, w: 95, h: 18 },
-          { x: 170, y: 210, w: 95, h: 18 },
+          { x: 0, y: 390, w: 135, h: 60 },
+          { x: 320, y: 280, w: 100, h: 18 },
+          { x: 170, y: 210, w: 100, h: 18 },
           { x: 650, y: 140, w: 150, h: 310 }
         ],
         moving: [
-          { x: 170, y: 345, w: 90, h: 18, startX: 155, endX: 255, speed: 2.5, dir: 1 },
-          { x: 465, y: 230, w: 95, h: 18, startX: 440, endX: 565, speed: 2.6, dir: -1 }
+          { x: 170, y: 345, w: 95, h: 18, startX: 155, endX: 255, speed: 2.2, dir: 1 },
+          { x: 465, y: 230, w: 95, h: 18, startX: 440, endX: 565, speed: 2.3, dir: -1 }
         ],
-        spikes: [{ x: 350, y: 264, w: 30, h: 16 }, { x: 200, y: 194, w: 30, h: 16 }, { x: 680, y: 124, w: 30, h: 16 }],
-        gems: [{ x: 215, y: 300 }, { x: 365, y: 230 }, { x: 215, y: 160 }, { x: 510, y: 185 }, { x: 725, y: 90 }],
+        gems: [{ x: 215, y: 295 }, { x: 365, y: 230 }, { x: 215, y: 160 }, { x: 510, y: 180 }, { x: 725, y: 90 }],
         portal: { x: 760, y: 85 }
       }
     ];
+        const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const overlay = document.getElementById("overlay");
+    const ovTitle = document.getElementById("ov-title");
+    const ovDesc = document.getElementById("ov-desc");
+    const startBtn = document.getElementById("start-btn");
+    const lvlRow = document.getElementById("lvl-row");
+    const roomRow = document.getElementById("room-row");
+    const roomHint = document.getElementById("room-hint");
 
+    const hudLvl = document.getElementById("hud-lvl");
+    const hudRoom = document.getElementById("hud-room");
+    const hudGems = document.getElementById("hud-gems");
+    const hudDeaths = document.getElementById("hud-deaths");
+    const hudBest = document.getElementById("hud-best");
+
+    let bestRecord = localStorage.getItem("neonDashBest");
+    if (bestRecord) hudBest.textContent = `Рекорд: ${bestRecord}`;
+
+    const keys = { left: false, right: false };
+    let running = false;
+    let currentLvl = 0;
+    let selectedRoomIdx = 0;
+    let attempts = 1;
+    let shakeTime = 0;
+    let tick = 0;
+    let particles = [];
     let state = null;
-          function loadLevel(idx) {
+
+    const player = {
+      x: 60, y: 300, w: 28, h: 28,
+      vx: 0, vy: 0,
+      speed: 4.8,
+      jumpForce: -11.0,
+      gravity: 0.5,
+      grounded: false,
+      jumpsLeft: 2,
+      coyoteTimer: 0,
+      jumpBufferTimer: 0,
+      scaleX: 1, scaleY: 1,
+      facing: 1,
+      trail: []
+    };
+
+    function renderPickers() {
+      lvlRow.innerHTML = "";
+      for (let i = 0; i < levels.length; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lvl-btn" + (i === currentLvl ? " active" : "");
+        btn.textContent = `Ур ${i + 1}`;
+        btn.addEventListener("click", () => {
+          currentLvl = i;
+          renderPickers();
+          updateHUD();
+        });
+        lvlRow.appendChild(btn);
+      }
+
+      roomRow.innerHTML = "";
+      ROOMS.forEach((rm, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "room-btn" + (idx === selectedRoomIdx ? " active" : "");
+        btn.textContent = rm.name;
+        btn.addEventListener("click", () => {
+          selectedRoomIdx = idx;
+          renderPickers();
+          updateHUD();
+        });
+        roomRow.appendChild(btn);
+      });
+
+      roomHint.textContent = ROOMS[selectedRoomIdx].hint;
+    }
+
+    function buildRoomObstacles(lvlIdx, roomId) {
+      const lasers = [];
+      const windZones = [];
+      if (roomId === "lasers") {
+        lasers.push(
+          { x: 360, y: 190, w: 12, h: 140, phase: lvlIdx * 35, period: 170, activeLen: 55 },
+          { x: 565, y: 120, w: 12, h: 150, phase: lvlIdx * 55 + 80, period: 185, activeLen: 60 }
+        );
+      } else if (roomId === "wind") {
+        windZones.push(
+          { x: 150, y: 80, w: 260, h: 320, forceX: (lvlIdx % 2 === 0 ? 0.24 : -0.24) },
+          { x: 430, y: 60, w: 230, h: 340, forceX: (lvlIdx % 2 === 0 ? -0.26 : 0.26) }
+        );
+      }
+      return { lasers, windZones };
+    }
+
+    function loadLevel(idx) {
       const src = levels[idx];
+      const roomId = ROOMS[selectedRoomIdx].id;
+      const extra = buildRoomObstacles(idx, roomId);
+
+      const plats = src.platforms.map((p, i) => ({
+        ...p,
+        crumbles: roomId === "crumble" && i > 0 && i < src.platforms.length - 1,
+        crumbleTimer: 0,
+        broken: false,
+        respawnTimer: 0
+      }));
+
+      const movs = src.moving.map(m => ({
+        ...m,
+        crumbles: roomId === "crumble",
+        crumbleTimer: 0,
+        broken: false,
+        respawnTimer: 0
+      }));
+
       state = {
-        platforms: src.platforms.map(p => ({ ...p })),
-        moving: src.moving.map(m => ({ ...m })),
-        spikes: src.spikes.map(s => ({ ...s })),
+        platforms: plats,
+        moving: movs,
+        lasers: extra.lasers,
+        windZones: extra.windZones,
         gems: src.gems.map(g => ({ ...g, collected: false, bob: Math.random() * 6 })),
         portal: { ...src.portal, angle: 0 }
       };
+
       player.x = src.spawn.x;
       player.y = src.spawn.y;
       player.vx = 0;
       player.vy = 0;
       player.jumpsLeft = 2;
+      player.coyoteTimer = 0;
+      player.jumpBufferTimer = 0;
       player.trail = [];
       updateHUD();
     }
 
     function updateHUD() {
-      const got = state.gems.filter(g => g.collected).length;
-      hudLvl.textContent = `Ур: ${currentLvl + 1} / ${levels.length}`;
-      hudGems.textContent = `💎 ${got} / ${state.gems.length}`;
+      const got = state ? state.gems.filter(g => g.collected).length : 0;
+      const total = state ? state.gems.length : levels[currentLvl].gems.length;
+      hudLvl.textContent = `Ур: ${currentLvl + 1} / ${levels.length} ▾`;
+      hudRoom.textContent = `Комната: ${ROOMS[selectedRoomIdx].name}`;
+      hudGems.textContent = `💎 ${got} / ${total}`;
       hudDeaths.textContent = `Попытка: ${attempts}`;
     }
 
@@ -392,15 +571,28 @@
       }
     }
 
-    function jump() {
+    function requestJump() {
       if (!running) return;
-      if (player.jumpsLeft > 0) {
+      player.jumpBufferTimer = 8;
+    }
+
+    function executeJump() {
+      if (player.grounded || player.coyoteTimer > 0) {
         player.vy = player.jumpForce;
         player.grounded = false;
-        player.jumpsLeft--;
+        player.coyoteTimer = 0;
+        player.jumpBufferTimer = 0;
+        player.jumpsLeft = 1;
         player.scaleX = 0.72;
         player.scaleY = 1.32;
         spawnParticles(player.x + player.w / 2, player.y + player.h, "#68b5ff", 10);
+      } else if (player.jumpsLeft > 0) {
+        player.vy = player.jumpForce * 0.96;
+        player.jumpsLeft--;
+        player.jumpBufferTimer = 0;
+        player.scaleX = 0.75;
+        player.scaleY = 1.28;
+        spawnParticles(player.x + player.w / 2, player.y + player.h, "#c471ed", 12);
       }
     }
 
@@ -415,17 +607,35 @@
       return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
     }
 
+    function isLaserActive(l) {
+      const pos = (tick + l.phase) % l.period;
+      return pos >= l.period - l.activeLen;
+    }
+
+    function isLaserWarning(l) {
+      const pos = (tick + l.phase) % l.period;
+      return !isLaserActive(l) && pos >= l.period - l.activeLen - 35;
+    }
+
     function update() {
-      if (!running) return;
+      if (!running || !state) return;
+      tick++;
+
+      let windForce = 0;
+      if (ROOMS[selectedRoomIdx].id === "wind") {
+        state.windZones.forEach(wz => {
+          if (rectHit(player, wz)) windForce += wz.forceX;
+        });
+      }
 
       if (keys.left) {
-        player.vx = -player.speed;
+        player.vx = -player.speed + windForce * 1.4;
         player.facing = -1;
       } else if (keys.right) {
-        player.vx = player.speed;
+        player.vx = player.speed + windForce * 1.4;
         player.facing = 1;
       } else {
-        player.vx *= 0.78;
+        player.vx = player.vx * 0.78 + windForce;
       }
 
       player.scaleX += (1 - player.scaleX) * 0.18;
@@ -437,12 +647,30 @@
       });
 
       const allPlatforms = [...state.platforms, ...state.moving];
+      allPlatforms.forEach(p => {
+        if (p.broken) {
+          p.respawnTimer--;
+          if (p.respawnTimer <= 0) {
+            p.broken = false;
+            p.crumbleTimer = 0;
+          }
+        } else if (p.crumbleTimer > 0) {
+          p.crumbleTimer++;
+          if (p.crumbleTimer >= 33) {
+            p.broken = true;
+            p.respawnTimer = 110;
+            spawnParticles(p.x + p.w / 2, p.y + p.h / 2, "#f59e0b", 10);
+          }
+        }
+      });
+
+      const activePlats = allPlatforms.filter(p => !p.broken);
 
       player.x += player.vx;
       if (player.x < 0) player.x = 0;
       if (player.x + player.w > canvas.width) player.x = canvas.width - player.w;
 
-      allPlatforms.forEach(p => {
+      activePlats.forEach(p => {
         if (rectHit(player, p)) {
           if (player.vx > 0) player.x = p.x - player.w;
           else if (player.vx < 0) player.x = p.x + p.w;
@@ -454,7 +682,7 @@
       player.vy += player.gravity;
       player.y += player.vy;
 
-      allPlatforms.forEach(p => {
+      activePlats.forEach(p => {
         if (rectHit(player, p)) {
           if (player.vy > 0) {
             player.y = p.y - player.h;
@@ -465,8 +693,10 @@
             }
             player.vy = 0;
             player.grounded = true;
+            player.coyoteTimer = 6;
             player.jumpsLeft = 2;
             if (p.speed) player.x += p.speed * p.dir;
+            if (p.crumbles && p.crumbleTimer === 0) p.crumbleTimer = 1;
           } else if (player.vy < 0) {
             player.y = p.y + p.h;
             player.vy = 0;
@@ -474,11 +704,16 @@
         }
       });
 
+      if (!player.grounded && player.coyoteTimer > 0) player.coyoteTimer--;
+      if (player.jumpBufferTimer > 0) {
+        player.jumpBufferTimer--;
+        executeJump();
+      }
+
       if (player.y > canvas.height + 40) die();
 
-      state.spikes.forEach(s => {
-        const hitbox = { x: s.x + 5, y: s.y + 4, w: s.w - 10, h: s.h - 4 };
-        if (rectHit(player, hitbox)) die();
+      state.lasers.forEach(l => {
+        if (isLaserActive(l) && rectHit(player, l)) die();
       });
 
       state.gems.forEach(g => {
@@ -514,6 +749,7 @@
           startBtn.textContent = "ИГРАТЬ СНОВА";
           currentLvl = 0;
           attempts = 1;
+          renderPickers();
           overlay.classList.remove("hidden");
         } else {
           loadLevel(currentLvl);
@@ -553,23 +789,55 @@
 
       if (!state) { ctx.restore(); return; }
 
-      [...state.platforms, ...state.moving].forEach(p => {
-        ctx.fillStyle = p.speed ? "#2b356b" : "#1e2447";
-        ctx.fillRect(p.x, p.y, p.w, p.h);
-        ctx.fillStyle = p.speed ? "#a855f7" : "#4f8cff";
-        ctx.fillRect(p.x, p.y, p.w, 4);
+      state.windZones.forEach(wz => {
+        ctx.fillStyle = "rgba(56, 249, 215, 0.05)";
+        ctx.fillRect(wz.x, wz.y, wz.w, wz.h);
+        ctx.strokeStyle = "rgba(56, 249, 215, 0.35)";
+        ctx.lineWidth = 2;
+        const dir = wz.forceX >= 0 ? 1 : -1;
+        for (let row = 0; row < 4; row++) {
+          const ly = wz.y + 45 + row * 70;
+          const progress = ((tick * 4 * dir) % 70 + 70) % 70;
+          const lx = wz.x + 25 + ((row * 45 + progress) % Math.max(40, wz.w - 60));
+          ctx.beginPath();
+          ctx.moveTo(lx - dir * 12, ly);
+          ctx.lineTo(lx + dir * 12, ly);
+          ctx.lineTo(lx + dir * 5, ly - 5);
+          ctx.moveTo(lx + dir * 12, ly);
+          ctx.lineTo(lx + dir * 5, ly + 5);
+          ctx.stroke();
+        }
       });
 
-      state.spikes.forEach(s => {
-        ctx.fillStyle = "#ff4b6e";
-        const count = Math.floor(s.w / 10);
-        for (let i = 0; i < count; i++) {
-          const sx = s.x + i * 10;
-          ctx.beginPath();
-          ctx.moveTo(sx, s.y + s.h);
-          ctx.lineTo(sx + 5, s.y);
-          ctx.lineTo(sx + 10, s.y + s.h);
-          ctx.fill();
+      [...state.platforms, ...state.moving].forEach(p => {
+        if (p.broken) {
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.25)";
+          ctx.setLineDash([5, 5]);
+          ctx.strokeRect(p.x, p.y, p.w, p.h);
+          ctx.setLineDash([]);
+          return;
+        }
+        const jitterX = p.crumbleTimer > 0 ? (Math.random() - 0.5) * 4 : 0;
+        ctx.fillStyle = p.crumbles ? "#4a3219" : (p.speed ? "#2b356b" : "#1e2447");
+        ctx.fillRect(p.x + jitterX, p.y, p.w, p.h);
+        ctx.fillStyle = p.crumbles ? "#f59e0b" : (p.speed ? "#a855f7" : "#4f8cff");
+        ctx.fillRect(p.x + jitterX, p.y, p.w, 4);
+      });
+
+      state.lasers.forEach(l => {
+        const active = isLaserActive(l);
+        const warn = isLaserWarning(l);
+        if (active) {
+          ctx.fillStyle = "#ff4b6e";
+          ctx.shadowColor = "#ff4b6e";
+          ctx.shadowBlur = 14;
+          ctx.fillRect(l.x, l.y, l.w, l.h);
+          ctx.shadowBlur = 0;
+        } else if (warn) {
+          ctx.strokeStyle = "rgba(255, 75, 110, 0.55)";
+          ctx.setLineDash([4, 4]);
+          ctx.strokeRect(l.x + l.w / 2 - 1, l.y, 2, l.h);
+          ctx.setLineDash([]);
         }
       });
 
@@ -595,7 +863,7 @@
       ctx.save();
       ctx.translate(state.portal.x, state.portal.y);
       ctx.rotate(state.portal.angle);
-      ctx.strokeStyle = allCollected ? "#c471ed" : "rgba(255,255,255,0.2)";
+      ctx.strokeStyle = allCollected ? "#c471ed" : "rgba(255,255,255,0.22)";
       ctx.lineWidth = 4;
       ctx.shadowColor = allCollected ? "#c471ed" : "transparent";
       ctx.shadowBlur = allCollected ? 18 : 0;
@@ -642,32 +910,40 @@
     window.addEventListener("keydown", e => {
       if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
       if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
-      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") jump();
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") requestJump();
     });
     window.addEventListener("keyup", e => {
       if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
       if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
     });
 
-    function bindTouch(id, onDown, onUp) {
+    function bindControl(id, onDown, onUp) {
       const el = document.getElementById(id);
-      const start = e => { e.preventDefault(); el.classList.add("pressed"); onDown(); };
-      const end = e => {
+      const down = e => {
+        e.preventDefault();
+        el.classList.add("pressed");
+        onDown();
+      };
+      const up = e => {
         e.preventDefault();
         el.classList.remove("pressed");
         if (onUp) onUp();
       };
-      el.addEventListener("touchstart", start, { passive: false });
-      el.addEventListener("touchend", end, { passive: false });
-      el.addEventListener("touchcancel", end, { passive: false });
-      el.addEventListener("mousedown", start);
-      el.addEventListener("mouseup", end);
-      el.addEventListener("mouseleave", end);
+      el.addEventListener("pointerdown", down);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+      el.addEventListener("pointerleave", up);
     }
 
-    bindTouch("btn-left", () => keys.left = true, () => keys.left = false);
-    bindTouch("btn-right", () => keys.right = true, () => keys.right = false);
-    bindTouch("btn-jump", () => jump());
+    bindControl("btn-left", () => { keys.left = true; }, () => { keys.left = false; });
+    bindControl("btn-right", () => { keys.right = true; }, () => { keys.right = false; });
+    bindControl("btn-jump", () => requestJump());
+
+    hudLvl.addEventListener("click", () => {
+      running = false;
+      renderPickers();
+      overlay.classList.remove("hidden");
+    });
 
     startBtn.addEventListener("click", () => {
       overlay.classList.add("hidden");
@@ -675,6 +951,8 @@
       running = true;
     });
 
+    renderPickers();
+    loadLevel(currentLvl);
     loop();
   </script>
 </body>
